@@ -18,7 +18,7 @@ export default function Dock({ route }: { route: Route }) {
   return (
     <nav
       aria-label="Main"
-      className="pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+0.75rem)] z-[45] flex justify-center px-3"
+      className="pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center border-t border-line bg-surface px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2 backdrop-blur-md lg:bottom-[calc(env(safe-area-inset-bottom)+0.75rem)] lg:border-t-0 lg:bg-transparent lg:px-3 lg:pb-0 lg:pt-0 lg:backdrop-blur-none"
     >
       <ul className="nav-dock pointer-events-auto">
         {ITEMS.map(({ id, label, icon: Icon }) => {

@@ -556,11 +556,19 @@ input[type="search"]::-webkit-search-cancel-button {
   border: 1px solid rgb(255 255 255 / 0.12);
   border-top-color: rgb(255 255 255 / 0.18);
   border-radius: 1.15rem;
-  background: rgb(9 13 20 / 0.92);
+  background: var(--color-surface);
   padding: 0.3rem;
   backdrop-filter: blur(18px) saturate(150%);
   -webkit-backdrop-filter: blur(18px) saturate(150%);
   box-shadow: 0 16px 40px rgb(0 0 0 / 0.4);
+}
+
+@media (max-width: 63.999rem) {
+  .nav-dock {
+    border-color: transparent;
+    background: var(--color-surface);
+    box-shadow: none;
+  }
 }
 
 .nav-dock > li {

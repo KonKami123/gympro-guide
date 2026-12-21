@@ -37,7 +37,7 @@ export default function AppShell({ route, children }: { route: Route; children: 
     <ShellContext.Provider value={actions}>
       <div className="flex h-full flex-col bg-canvas">
         <TopBar />
-        <main className={route.name === 'body' ? 'min-h-0 flex-1 overflow-hidden pb-[calc(7rem+env(safe-area-inset-bottom))]' : 'min-h-0 flex-1 overflow-y-auto pb-[calc(7rem+env(safe-area-inset-bottom))]'}>
+        <main className={route.name === 'body' ? 'relative z-0 min-h-0 flex-1 overflow-hidden pb-[calc(6.5rem+env(safe-area-inset-bottom))]' : 'relative z-0 min-h-0 flex-1 overflow-y-auto pb-[calc(6.5rem+env(safe-area-inset-bottom))]'}>
           {children}
         </main>
         <Dock route={route} />
