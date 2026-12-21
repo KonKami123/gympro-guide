@@ -1,0 +1,629 @@
+@import "tailwindcss";
+
+@font-face {
+  font-family: "Inter Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2") format("woff2-variations");
+}
+
+@font-face {
+  font-family: "JetBrains Mono Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 800;
+  src: url("../node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2")
+    format("woff2-variations");
+}
+
+@theme {
+  --font-sans: "Inter Variable", "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --color-canvas: #030508;
+  --color-surface: #0a0e13;
+  --color-raised: #0e1319;
+  --color-pill: #131a22;
+  --color-inset: #060a0e;
+  --color-window: #070b10;
+  --color-line: rgb(255 255 255 / 0.07);
+  --color-line-strong: rgb(255 255 255 / 0.12);
+  --color-ink: #f1f5f9;
+  --color-muted: #cbd5e1;
+  --color-faint: #73849b;
+  --color-accent: #22d3ee;
+  --color-accent-press: #06b6d4;
+  --color-band-white: #f4f4f5;
+  --color-band-green: #22c55e;
+  --color-band-black: #3f3f46;
+
+  /* HUD geometry: sharp corners everywhere except deliberate orbs (rounded-full). */
+  --radius-xs: 1px;
+  --radius-sm: 2px;
+  --radius-md: 2px;
+  --radius-lg: 3px;
+  --radius-xl: 3px;
+  --radius-2xl: 4px;
+  --radius-3xl: 4px;
+
+  --animate-enter: enter 150ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-fade: fade 140ms ease-out both;
+  --animate-pop: pop 150ms cubic-bezier(0.2, 0.9, 0.25, 1) both;
+
+  @keyframes enter {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes fade {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes pop {
+    from {
+      opacity: 0;
+      transform: translateY(8px) scale(0.97);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+
+@property --fade-l {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --fade-r {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+:root {
+  color-scheme: dark;
+  -webkit-tap-highlight-color: transparent;
+}
+
+:root[data-accent="lime"] {
+  --color-accent: #b7f34d;
+  --color-accent-press: #a3e135;
+}
+
+:root {
+  --accent-glow: color-mix(in srgb, var(--color-accent) 50%, transparent);
+  --accent-soft: color-mix(in srgb, var(--color-accent) 12%, transparent);
+  --accent-edge: color-mix(in srgb, var(--color-accent) 24%, transparent);
+  --rail-space: 0px;
+}
+
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  overscroll-behavior: none;
+}
+
+#root {
+  height: 100%;
+}
+
+body {
+  font-family: var(--font-sans);
+  font-feature-settings: "cv11", "ss01";
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--color-accent) 30%, transparent);
+}
+
+:focus-visible {
+  outline: 1px solid color-mix(in srgb, var(--color-accent) 80%, transparent);
+  outline-offset: 2px;
+}
+
+:where(button, a[href], [role="button"], [role="tab"], [role="switch"]) {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* Chamfered hairline panel: notched top-left and bottom-right corners with the cut edge redrawn as a 1px diagonal. */
+@utility card {
+  --c: 9px;
+  --edge: var(--color-line-strong);
+  position: relative;
+  clip-path: polygon(var(--c) 0, 100% 0, 100% calc(100% - var(--c)), calc(100% - var(--c)) 100%, 0 100%, 0 var(--c));
+  border: 1px solid var(--edge);
+  background:
+    linear-gradient(
+        to bottom right,
+        transparent calc(50% - 0.6px),
+        var(--edge) calc(50% - 0.6px) calc(50% + 0.6px),
+        transparent calc(50% + 0.6px)
+      )
+      top left / var(--c) var(--c) no-repeat border-box,
+    linear-gradient(
+        to bottom right,
+        transparent calc(50% - 0.6px),
+        var(--edge) calc(50% - 0.6px) calc(50% + 0.6px),
+        transparent calc(50% + 0.6px)
+      )
+      bottom right / var(--c) var(--c) no-repeat border-box,
+    linear-gradient(180deg, color-mix(in srgb, var(--color-accent) 3.5%, transparent), transparent 55%),
+    rgb(9 13 18 / 0.78);
+}
+
+@utility raised {
+  background: var(--color-raised);
+  border: 1px solid var(--color-line);
+}
+
+@utility glass {
+  background: rgb(9 13 20 / 0.92);
+  border-top: 1px solid rgb(255 255 255 / 0.14);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+}
+
+@utility eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+@utility telemetry {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-muted);
+}
+
+/* Accent tick along the top edge of a panel, clear of the chamfered corner. */
+@utility hud {
+  &::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 18px;
+    width: 44px;
+    height: 1px;
+    pointer-events: none;
+    background: var(--color-accent);
+    opacity: 0.7;
+  }
+}
+
+@utility glow {
+  box-shadow: 0 6px 20px -8px var(--accent-glow);
+}
+
+@utility glow-dot {
+  box-shadow: 0 0 10px -1px var(--accent-glow);
+}
+
+@utility num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+@utility press {
+  transition:
+    transform 110ms ease,
+    background-color 140ms ease,
+    color 140ms ease,
+    border-color 140ms ease,
+    opacity 140ms ease;
+  &:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+}
+
+@utility chamfer {
+  clip-path: polygon(7px 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%, 0 7px);
+}
+
+@utility chamfer-sm {
+  clip-path: polygon(5px 0, 100% 0, 100% calc(100% - 5px), calc(100% - 5px) 100%, 0 100%, 0 5px);
+}
+
+@utility fade-x {
+  mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    #000 var(--fade-l),
+    #000 calc(100% - var(--fade-r)),
+    transparent 100%
+  );
+  transition:
+    --fade-l 150ms ease,
+    --fade-r 150ms ease;
+}
+
+@utility blueprint {
+  --grid-major: color-mix(in srgb, var(--color-accent) 8%, transparent);
+  --grid-minor: color-mix(in srgb, var(--color-accent) 3%, transparent);
+  background-color: #05080c;
+  background-image:
+    linear-gradient(var(--grid-major) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-major) 1px, transparent 1px),
+    linear-gradient(var(--grid-minor) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-minor) 1px, transparent 1px);
+  background-size:
+    64px 64px,
+    64px 64px,
+    16px 16px,
+    16px 16px;
+  background-position: center;
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+input[type="number"] {
+  -moz-appearance: textfield;
+}
+input[type="search"]::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+}
+
+/* Floating system window shared by every sheet, dialog, and module window. */
+@utility system-window {
+  --c: 14px;
+  --edge: rgb(255 255 255 / 0.12);
+  clip-path: polygon(var(--c) 0, 100% 0, 100% calc(100% - var(--c)), calc(100% - var(--c)) 100%, 0 100%, 0 var(--c));
+  border: 1px solid var(--edge);
+  border-top-color: rgb(255 255 255 / 0.18);
+  background:
+    linear-gradient(
+        to bottom right,
+        transparent calc(50% - 0.6px),
+        var(--edge) calc(50% - 0.6px) calc(50% + 0.6px),
+        transparent calc(50% + 0.6px)
+      )
+      top left / var(--c) var(--c) no-repeat border-box,
+    linear-gradient(
+        to bottom right,
+        transparent calc(50% - 0.6px),
+        var(--edge) calc(50% - 0.6px) calc(50% + 0.6px),
+        transparent calc(50% + 0.6px)
+      )
+      bottom right / var(--c) var(--c) no-repeat border-box,
+    linear-gradient(180deg, rgb(255 255 255 / 0.05), transparent 72px),
+    rgb(9 13 20 / 0.92);
+  backdrop-filter: blur(20px) saturate(150%);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  box-shadow: 0 24px 64px rgb(0 0 0 / 0.45);
+}
+
+/* ------------------------------------------------------------------ */
+/* OS stage                                                            */
+/* ------------------------------------------------------------------ */
+
+/* Fixed and painted with its own obsidian fill so the hologram's screen blend resolves against the stage, not a transparent group. */
+.os-stage {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 46% 52% at 50% 54%, color-mix(in srgb, var(--color-accent) 5%, transparent), transparent 70%),
+    var(--color-canvas);
+}
+
+.os-stage-layer {
+  position: absolute;
+  inset: 0;
+}
+
+/* The scanner box is sized from viewport units (not container queries) so no ancestor becomes an isolated blend group. */
+.scanner-box {
+  --scan-h: min(
+    70dvh,
+    calc(100dvh - 12.5rem - env(safe-area-inset-top) - env(safe-area-inset-bottom)),
+    calc((100vw - 1.5rem) * 16 / 9)
+  );
+  position: relative;
+  height: var(--scan-h);
+  aspect-ratio: 9 / 16;
+}
+@media (min-width: 64rem) {
+  .scanner-box {
+    --scan-h: min(72dvh, calc(100dvh - 12rem), calc((100vw - 8rem) * 16 / 9));
+  }
+}
+
+.hologram {
+  mix-blend-mode: screen;
+}
+
+:root[data-accent="lime"] .hologram {
+  filter: hue-rotate(-58deg) saturate(1.1);
+}
+
+/* Tilted projector disc under the feet: a flattened circle, rotated only via transform. */
+.projector {
+  position: absolute;
+  left: 50%;
+  top: 94.5%;
+  width: 74%;
+  aspect-ratio: 1;
+  pointer-events: none;
+  transform: translate(-50%, -50%) scaleY(0.24);
+}
+
+.projector-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  border: 1px solid color-mix(in srgb, var(--color-accent) 45%, transparent);
+}
+
+.projector-ring[data-inner] {
+  inset: 16%;
+  border-color: color-mix(in srgb, var(--color-accent) 22%, transparent);
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--color-accent) 16%, transparent), transparent);
+}
+
+.projector-arc {
+  position: absolute;
+  inset: -6%;
+  border-radius: 9999px;
+  border: 1px dashed color-mix(in srgb, var(--color-accent) 30%, transparent);
+  animation: spin 28s linear infinite;
+  will-change: transform;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Muscle node: 44px hit target, 6px core, thin concentric ring. */
+.hud-node {
+  --node: var(--color-accent);
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  width: 44px;
+  height: 44px;
+  align-items: center;
+  justify-content: center;
+  transform: translate(-50%, -50%);
+  border-radius: 9999px;
+}
+
+.hud-node-tip {
+  position: absolute;
+  left: calc(100% - 6px);
+  top: 50%;
+  z-index: 3;
+  transform: translateY(-50%);
+  pointer-events: none;
+  white-space: nowrap;
+  border: 1px solid rgb(255 255 255 / 0.12);
+  background: rgb(9 13 20 / 0.94);
+  padding: 0.3rem 0.5rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--color-ink);
+}
+
+.hud-node[data-tip-left] .hud-node-tip {
+  left: auto;
+  right: calc(100% - 6px);
+}
+
+.hud-node-core {
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: var(--node);
+  box-shadow: 0 0 8px var(--node);
+  transition: transform 120ms ease;
+}
+
+.hud-node-ring,
+.hud-node-pulse {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  border: 1px solid var(--node);
+}
+
+.hud-node-ring {
+  opacity: 0.5;
+  transition:
+    transform 120ms ease,
+    opacity 120ms ease;
+}
+
+.hud-node-pulse {
+  opacity: 0;
+  animation: node-pulse 2.6s cubic-bezier(0.2, 0.7, 0.3, 1) infinite;
+  will-change: transform, opacity;
+}
+
+@keyframes node-pulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.55;
+  }
+  70%,
+  100% {
+    transform: scale(2);
+    opacity: 0;
+  }
+}
+
+.hud-node:hover .hud-node-ring,
+.hud-node:focus-visible .hud-node-ring,
+.hud-node[data-hover] .hud-node-ring {
+  transform: scale(1.3);
+  opacity: 1;
+}
+
+.hud-node[aria-pressed="true"] .hud-node-core {
+  transform: scale(1.35);
+}
+
+.hud-node[data-mirror] {
+  opacity: 0.6;
+}
+
+/* Target bracket: snaps in with a quarter turn, then a dashed orbit keeps slowly rotating while locked. */
+.hud-reticle {
+  --b: var(--color-ink);
+  --l: 7px;
+  position: absolute;
+  width: 32px;
+  height: 32px;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--b), var(--b)) top left / var(--l) 1px no-repeat,
+    linear-gradient(var(--b), var(--b)) top left / 1px var(--l) no-repeat,
+    linear-gradient(var(--b), var(--b)) top right / var(--l) 1px no-repeat,
+    linear-gradient(var(--b), var(--b)) top right / 1px var(--l) no-repeat,
+    linear-gradient(var(--b), var(--b)) bottom left / var(--l) 1px no-repeat,
+    linear-gradient(var(--b), var(--b)) bottom left / 1px var(--l) no-repeat,
+    linear-gradient(var(--b), var(--b)) bottom right / var(--l) 1px no-repeat,
+    linear-gradient(var(--b), var(--b)) bottom right / 1px var(--l) no-repeat;
+  animation: reticle-lock 150ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.hud-orbit {
+  position: absolute;
+  width: 42px;
+  height: 42px;
+  pointer-events: none;
+  border-radius: 9999px;
+  border: 1px dashed color-mix(in srgb, var(--node) 70%, transparent);
+  animation: spin 6s linear infinite;
+  will-change: transform;
+}
+
+@keyframes reticle-lock {
+  from {
+    transform: scale(1.7) rotate(90deg);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+.nav-dock {
+  display: flex;
+  width: min(100%, 32rem);
+  align-items: stretch;
+  gap: 0.15rem;
+  border: 1px solid rgb(255 255 255 / 0.12);
+  border-top-color: rgb(255 255 255 / 0.18);
+  border-radius: 1.15rem;
+  background: rgb(9 13 20 / 0.92);
+  padding: 0.3rem;
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  box-shadow: 0 16px 40px rgb(0 0 0 / 0.4);
+}
+
+.nav-dock > li {
+  flex: 1;
+  min-width: 0;
+}
+
+.nav-dock-item {
+  display: flex;
+  width: 100%;
+  min-height: 44px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.15rem;
+  border-radius: 0.85rem;
+  padding: 0.35rem 0.3rem;
+  color: var(--color-muted);
+  transition:
+    color 140ms ease,
+    background-color 140ms ease;
+}
+
+.nav-dock-item:hover {
+  color: var(--color-ink);
+  background: rgb(255 255 255 / 0.04);
+}
+
+.nav-dock-item[aria-current="true"] {
+  color: var(--color-canvas);
+  background: var(--color-accent);
+}
+
+.nav-dock-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  line-height: 1;
+}
+
+@media (min-width: 64rem) {
+  .nav-dock-item {
+    min-width: 5.25rem;
+    padding: 0.45rem 0.8rem;
+  }
+
+  .nav-dock-label {
+    font-size: 0.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    transition-duration: 1ms !important;
+  }
+
+  .hud-node-pulse,
+  .projector-arc,
+  .hud-orbit {
+    display: none;
+    animation: none;
+  }
+}
